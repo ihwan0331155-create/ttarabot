@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -15,19 +15,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract and build
+      - name: Build APK
         run: |
           mkdir -p source
           unzip -o ./*.zip -d source
           PROJECT=$(find source -name settings.gradle -printf '%h\n' | head -1)
           cd "$PROJECT"
-          gradle assembleDebug
+          gradle --no-daemon assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
